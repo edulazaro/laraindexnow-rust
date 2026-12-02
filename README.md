@@ -455,9 +455,9 @@ edit made through the query builder is not announced.
 
 ### Sitemaps and your own sources
 
-**There is no Larablog in Rust**, so there is no Larablog source: the PHP package's
-`sources.larablog` setting, its `noindex` front matter and its `larablogUrls()` resolver have no
-counterpart here. Markdown posts go through a sitemap, or through a source of your own.
+**There is no Larablog source yet.** The PHP package's `sources.larablog` setting, its `noindex`
+front matter and its `larablogUrls()` resolver have no counterpart here. Markdown posts go through a
+sitemap, or through a source of your own.
 
 **A sitemap.** Any list of URLs with a modification date:
 
@@ -749,8 +749,8 @@ async fn log_the_failure(event: Event<SubmissionFailed>) {
   on the event dispatcher while the application is built. `indexnow::track::<Post>()` builds the
   registration and `IndexNowServiceProvider::track` takes it.
 - **The key is not written for you** (see [the key](#getting-the-key-in-place)).
-- **No `restored` event, no Larablog, no database logger.** Laravel Rust 0.1 has no soft deletes,
-  there is no Larablog in Rust, and the log goes through `tracing`.
+- **No `restored` event, no Larablog source, no database logger.** Laravel Rust 0.1 has no soft
+  deletes, the Larablog source is not in the Rust version yet, and the log goes through `tracing`.
 - **Submissions are always a `POST` with the JSON body.** The PHP package sends a single URL as a
   `GET`. The protocol accepts both and one code path is easier to reason about.
 - **The key file is one route per configured key.**

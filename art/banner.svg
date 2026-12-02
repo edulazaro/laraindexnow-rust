@@ -18,7 +18,7 @@
   <rect width="1280" height="320" rx="20" fill="url(#grid)"/>
   <rect width="1280" height="320" rx="20" fill="url(#glow)"/>
 
-  <text x="80" y="150" font-family="'DejaVu Sans', Arial, sans-serif" font-size="84" font-weight="800" fill="#ffffff" letter-spacing="-1">IndexNow</text>
+  <text x="80" y="150" font-family="'DejaVu Sans', Arial, sans-serif" font-size="84" font-weight="800" fill="#ffffff" letter-spacing="-1">IndexNow Rust</text>
   <rect x="84" y="172" width="64" height="6" rx="3" fill="#f74c00"/>
   <text x="80" y="222" font-family="'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="400" fill="#aeb6c9">Laravel Rust: submit changed URLs to Bing, Yandex &amp; Naver</text>
 

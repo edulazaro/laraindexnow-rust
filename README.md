@@ -1,9 +1,14 @@
+![IndexNow for Laravel Rust](art/banner.png)
+
 # IndexNow for Laravel Rust
 
-[![Tests](https://github.com/edulazaro/laraindexnow-rust/actions/workflows/tests.yml/badge.svg)](https://github.com/edulazaro/laraindexnow-rust/actions/workflows/tests.yml)
-[![Crates.io](https://img.shields.io/crates/v/laraindexnow)](https://crates.io/crates/laraindexnow)
-[![Docs.rs](https://img.shields.io/docsrs/laraindexnow)](https://docs.rs/laraindexnow)
-[![License](https://img.shields.io/crates/l/laraindexnow)](LICENSE.md)
+<p align="center">
+    <a href="https://github.com/edulazaro/laraindexnow-rust/actions/workflows/tests.yml"><img src="https://github.com/edulazaro/laraindexnow-rust/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+    <a href="https://crates.io/crates/laraindexnow"><img src="https://img.shields.io/crates/v/laraindexnow" alt="Crates.io"></a>
+    <a href="https://crates.io/crates/laraindexnow"><img src="https://img.shields.io/crates/d/laraindexnow" alt="Downloads"></a>
+    <a href="https://docs.rs/laraindexnow"><img src="https://img.shields.io/docsrs/laraindexnow" alt="Docs.rs"></a>
+    <a href="https://github.com/edulazaro/laraindexnow-rust/blob/main/LICENSE.md"><img src="https://img.shields.io/crates/l/laraindexnow" alt="License"></a>
+</p>
 
 Tell search engines a URL changed, the moment it changes.
 
@@ -743,7 +748,10 @@ async fn log_the_failure(event: Event<SubmissionFailed>) {
 
 IndexNow for Laravel Rust is supported by the following sponsors. Thank you for keeping it growing:
 
-[Kenodo](https://kenodo.com) and [AndorraDev](https://andorradev.com)
+<p>
+  <a href="https://kenodo.com"><img src="art/logo-kenodo.png" width="24" alt="Kenodo"></a>&nbsp;<a href="https://kenodo.com">Kenodo</a>&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://andorradev.com"><img src="art/logo-andorradev.png" width="24" alt="AndorraDev"></a>&nbsp;<a href="https://andorradev.com">AndorraDev</a>
+</p>
 
 ## Author
 

@@ -1,0 +1,28 @@
+[package]
+name = "laraindexnow"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+description = "IndexNow for Laravel Rust: tell Bing, Yandex and other search engines a URL changed, the moment it changes."
+repository = "https://github.com/edulazaro/laraindexnow-rust"
+readme = "README.md"
+keywords = ["indexnow", "laravel", "seo", "bing", "search"]
+categories = ["web-programming"]
+include = ["src/**", "Cargo.toml", "README.md", "LICENSE.md"]
+
+[dependencies]
+laravel-rust = { version = "0.1", default-features = false, features = ["database"] }
+async-trait = "0.1"
+flate2 = "1"
+quick-xml = "0.37"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha1 = "0.10"
+tokio = { version = "1", features = ["rt"] }
+tracing = "0.1"
+url = "2"
+
+[dev-dependencies]
+laravel-rust = { version = "0.1", default-features = false, features = ["database-sqlite"] }
+tokio = { version = "1", features = ["macros", "rt"] }

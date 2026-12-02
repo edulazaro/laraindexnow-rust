@@ -6,6 +6,7 @@ use laravel::model::Model;
 
 use crate::policy::Policy;
 use crate::record::{Change, Record};
+use crate::tracked::instant;
 use crate::value::Attr;
 
 /// The operators `when_compare` understands.
@@ -538,11 +539,24 @@ impl<M: Model> Registration<M> {
 
     /// Whether the record belongs in the index as it stands.
     pub fn passes(&self, record: &Record) -> bool {
-        self.conditions
-            .iter()
-            .filter(|condition| condition.is_state())
-            .all(|condition| condition.holds_for(record))
+        self.is_published(record)
+            && self
+                .conditions
+                .iter()
+                .filter(|condition| condition.is_state())
+                .all(|condition| condition.holds_for(record))
             && self.policy.as_ref().is_none_or(|policy| policy.when(record))
+    }
+
+    /// Whether the publication date declared with `publishes_at` has arrived. A record with no
+    /// date, or with one still ahead, is not public yet: `indexnow:due` announces it when the date
+    /// comes, so a scheduled post is neither submitted on save nor listed by `indexnow:sync`.
+    pub fn is_published(&self, record: &Record) -> bool {
+        let Some(column) = &self.publishes_at else {
+            return true;
+        };
+
+        instant(record.get(column)).is_some_and(|at| at <= laravel::now().timestamp())
     }
 
     /// Whether the registration has a condition that needs both states of a write.
@@ -558,9 +572,11 @@ impl<M: Model> Registration<M> {
         }
 
         Some(
-            self.conditions
-                .iter()
-                .all(|condition| condition.holds_for_change(change))
+            self.is_published(change.after)
+                && self
+                    .conditions
+                    .iter()
+                    .all(|condition| condition.holds_for_change(change))
                 && self.policy.as_ref().is_none_or(|policy| policy.when(change.after)),
         )
     }

@@ -57,7 +57,20 @@ pub async fn key(
     if let Some(existing) = keys.for_host(&host) {
         console.warn(format!("Host [{host}] already has a key configured: {existing}"));
 
+        if !console.is_interactive() {
+            console.line("  There is no terminal to confirm a new one, so the configured key stays.");
+        }
+
         if !console.confirm("Generate a new one anyway?").default(false).await? {
+            console.new_line();
+
+            if file {
+                write_key_file(console, &existing)?;
+            } else {
+                console.markup("  Pass <fg=cyan>--file</> to write the configured key to public/.");
+                console.new_line();
+            }
+
             return Ok(0);
         }
     }

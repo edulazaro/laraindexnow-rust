@@ -119,6 +119,14 @@ anything else, so it survives a deploy that is half done. Commit it, or generate
 server after deploying. The command warns you about a key file left over from a previous key,
 which stays claimable until you delete it.
 
+When the host already has a key, the command asks before replacing it. Without a terminal to ask
+in, as in a deploy script, it keeps the configured key and says so, and `--file` writes the file for
+that configured key. So the same line works on every deploy:
+
+```bash
+cargo run -- indexnow:key --file
+```
+
 The address it prints uses the scheme and port of `APP_URL`, so a local `http://localhost:8000`
 is not reported as `https`.
 
@@ -353,6 +361,11 @@ content to be worth indexing" case, reach for `when_left("attr", 0_i64)` instead
 **Without one**, the default rule applies, and it asks a single question: does this record belong
 in the index, before and after? That answer is whatever your `when` conditions return, as a plain
 true or false.
+
+**With `publishes_at()`**, the date is part of that answer in both cases: a record with no date, or
+with a date still ahead, is not in the index yet. Saving a scheduled post submits nothing, and
+`indexnow:sync` does not list it. `indexnow:due` announces it when the date comes, and moving the
+date into the past by hand counts as entering the index.
 
 | `when` before | `when` after | Submitted |
 | --- | --- | --- |
@@ -741,6 +754,12 @@ async fn log_the_failure(event: Event<SubmissionFailed>) {
 - **Submissions are always a `POST` with the JSON body.** The PHP package sends a single URL as a
   `GET`. The protocol accepts both and one code path is easier to reason about.
 - **The key file is one route per configured key.**
+- **`publishes_at()` decides on its own as well.** In the PHP package it only makes the model a
+  source for `indexnow:due`, so a scheduled post that passes `when` is submitted on save unless a
+  condition checks the date. Here a date still ahead keeps the record out of the index for the
+  observer and `indexnow:sync` too.
+- **`indexnow:key` without a terminal keeps the configured key** and writes its file with `--file`.
+  The PHP package stops at the question and writes nothing.
 - **The environment guard reads the application's environment name**, `APP_ENV`, as `environments`
   lists it.
 

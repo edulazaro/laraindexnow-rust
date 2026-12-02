@@ -153,3 +153,17 @@ pub fn keyless(base: &std::path::Path) -> Application {
         })
         .create()
 }
+
+/// An application with a key already configured, reachable at a local address with a port, with its
+/// files in a directory of its own.
+pub fn keyed(base: &std::path::Path) -> Application {
+    std::fs::create_dir_all(base.join("public")).expect("a public directory");
+
+    configure(IndexNowServiceProvider::new())
+        .with_env("APP_URL", "http://localhost:8000")
+        .with_env("APP_BASE_PATH", base.to_string_lossy().to_string())
+        .with_config(|config, _| {
+            config.section_mut::<IndexNowConfig>().key = Some("keptkeptkeptkept".to_owned());
+        })
+        .create()
+}

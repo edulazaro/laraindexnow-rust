@@ -205,6 +205,35 @@ async fn key_leaves_an_existing_key_alone_unless_asked(app: Application) {
         .assert_output_missing("Key generated");
 }
 
+#[laravel::test]
+async fn key_without_a_terminal_keeps_the_configured_key_and_can_still_write_its_file() {
+    let directory = std::env::temp_dir().join(format!("laraindexnow-key-{}", laravel::str::random(12)));
+    let app = common::keyed(&directory);
+
+    app.command("indexnow:key --file")
+        .await
+        .assert_successful()
+        .assert_error_output_contains("already has a key configured")
+        .assert_output_contains("no terminal to confirm a new one")
+        .assert_output_contains("Written to public/keptkeptkeptkept.txt")
+        .assert_output_missing("Key generated");
+
+    assert_eq!(
+        std::fs::read_to_string(directory.join("public/keptkeptkeptkept.txt")).unwrap(),
+        "keptkeptkeptkept"
+    );
+
+    std::fs::remove_dir_all(directory).ok();
+}
+
+#[laravel::test(app = plain)]
+async fn key_without_the_file_option_says_how_to_write_the_configured_key(app: Application) {
+    app.command("indexnow:key")
+        .await
+        .assert_successful()
+        .assert_output_contains("Pass --file to write the configured key to public/.");
+}
+
 #[laravel::test(app = common::two_domains)]
 async fn key_for_a_host_prints_the_keys_entry(app: Application) {
     app.command("indexnow:key --host=new.example.net")

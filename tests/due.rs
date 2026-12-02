@@ -7,7 +7,7 @@ use flate2::Compression;
 use flate2::write::GzEncoder;
 use laraindexnow::{IndexNowConfig, IndexNowServiceProvider, Page, Source};
 use laravel::http::client;
-use laravel::model::create;
+use laravel::model::{create, update};
 use laravel::testing::prelude::*;
 use laravel::time::Timestamp;
 
@@ -406,6 +406,52 @@ async fn a_source_can_be_registered_while_the_application_runs(app: Application)
 
     app.command("indexnow:due").await.assert_successful();
     fake.assert_submitted("https://example.com/docs/intro");
+
+    Ok(())
+}
+
+#[laravel::test(app = with_posts)]
+async fn a_post_whose_date_has_not_come_is_not_submitted_on_save(_app: Application) -> laravel::Result<()> {
+    let fake = laraindexnow::fake().await?;
+
+    let mut later = create!(Post {
+        slug: "later",
+        title: "Later",
+        status: "published",
+        published_at: Some(ahead(2))
+    })
+    .await?;
+    create!(Post {
+        slug: "undated",
+        title: "Undated",
+        status: "published"
+    })
+    .await?;
+
+    fake.assert_nothing_submitted();
+
+    update!(later {
+        published_at: Some(ago(1))
+    })
+    .await?;
+
+    fake.assert_submitted(&url("later"));
+
+    Ok(())
+}
+
+#[laravel::test(app = with_posts)]
+async fn sync_leaves_out_posts_whose_date_has_not_come(app: Application) -> laravel::Result<()> {
+    seed().await?;
+
+    app.command("indexnow:sync post --dry-run")
+        .await
+        .assert_successful()
+        .assert_output_contains(&url("fresh"))
+        .assert_output_contains(&url("old"))
+        .assert_output_missing(&url("later"))
+        .assert_output_missing(&url("unscheduled"))
+        .assert_output_missing(&url("draft"));
 
     Ok(())
 }

@@ -63,3 +63,93 @@ pub fn configure(provider: IndexNowServiceProvider) -> ApplicationBuilder {
 pub fn create(provider: IndexNowServiceProvider) -> Application {
     configure(provider).create()
 }
+
+/// An application that tracks nothing.
+pub fn plain() -> Application {
+    create(IndexNowServiceProvider::new())
+}
+
+/// An application with the queue switched on.
+pub fn queued() -> Application {
+    configure(IndexNowServiceProvider::new())
+        .with_config(|config, _| {
+            config.section_mut::<IndexNowConfig>().queue.enabled = true;
+        })
+        .create()
+}
+
+/// An application serving two domains, one key each.
+pub fn two_domains() -> Application {
+    configure(IndexNowServiceProvider::new())
+        .with_config(|config, _| {
+            let indexnow = config.section_mut::<IndexNowConfig>();
+
+            indexnow.key = None;
+            indexnow.keys.insert("example.com".to_owned(), "comcomcom".to_owned());
+            indexnow.keys.insert("example.org".to_owned(), "orgorgorg".to_owned());
+        })
+        .create()
+}
+
+/// An application whose environment is not one submissions are allowed in.
+pub fn guarded() -> Application {
+    configure(IndexNowServiceProvider::new())
+        .with_config(|config, _| {
+            config.section_mut::<IndexNowConfig>().environments = vec!["production".to_owned()];
+        })
+        .create()
+}
+
+/// An application with the master switch off.
+pub fn killed() -> Application {
+    configure(IndexNowServiceProvider::new())
+        .with_config(|config, _| {
+            config.section_mut::<IndexNowConfig>().enabled = false;
+        })
+        .create()
+}
+
+/// An application whose key file is hosted outside the root of the domain.
+pub fn located() -> Application {
+    configure(IndexNowServiceProvider::new())
+        .with_config(|config, _| {
+            config.section_mut::<IndexNowConfig>().key_location =
+                Some("https://example.com/keys/abcdef0123456789.txt".to_owned());
+        })
+        .create()
+}
+
+/// An application with the queue on and a buffer that fills after two URLs.
+pub fn tiny_buffer() -> Application {
+    configure(IndexNowServiceProvider::new())
+        .with_config(|config, _| {
+            let indexnow = config.section_mut::<IndexNowConfig>();
+
+            indexnow.queue.enabled = true;
+            indexnow.buffer.max_urls = 2;
+        })
+        .create()
+}
+
+/// An application that serves no key file.
+pub fn without_key_route() -> Application {
+    configure(IndexNowServiceProvider::new())
+        .with_config(|config, _| {
+            config.section_mut::<IndexNowConfig>().serve_key_file = false;
+        })
+        .create()
+}
+
+/// An application with no key yet, reachable at a local address with a port, with its files in a
+/// directory of its own.
+pub fn keyless(base: &std::path::Path) -> Application {
+    std::fs::create_dir_all(base.join("public")).expect("a public directory");
+
+    configure(IndexNowServiceProvider::new())
+        .with_env("APP_URL", "http://localhost:8000")
+        .with_env("APP_BASE_PATH", base.to_string_lossy().to_string())
+        .with_config(|config, _| {
+            config.section_mut::<IndexNowConfig>().key = None;
+        })
+        .create()
+}

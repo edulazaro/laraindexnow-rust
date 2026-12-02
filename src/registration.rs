@@ -26,6 +26,9 @@ pub enum Op {
 }
 
 type RecordPredicate = Arc<dyn Fn(&Record) -> bool + Send + Sync>;
+type RecordUrl = Arc<dyn Fn(&Record) -> Option<String> + Send + Sync>;
+type ModelUrl<M> = Arc<dyn Fn(&M) -> Option<String> + Send + Sync>;
+type ModelUrls<M> = Arc<dyn Fn(&M) -> Vec<String> + Send + Sync>;
 
 #[derive(Clone)]
 enum Condition {
@@ -144,14 +147,14 @@ fn increased(before: &Attr, after: &Attr) -> bool {
 }
 
 enum UrlResolver<M> {
-    Record(Arc<dyn Fn(&Record) -> Option<String> + Send + Sync>),
-    Model(Arc<dyn Fn(&M) -> Option<String> + Send + Sync>),
+    Record(RecordUrl),
+    Model(ModelUrl<M>),
     Template(String),
 }
 
 enum Affects<M> {
     Urls(Vec<String>),
-    Model(Arc<dyn Fn(&M) -> Vec<String> + Send + Sync>),
+    Model(ModelUrls<M>),
 }
 
 enum SetValue<M> {
@@ -169,7 +172,7 @@ enum SetValue<M> {
 pub struct Registration<M: Model> {
     conditions: Vec<Condition>,
     url: Option<UrlResolver<M>>,
-    previous_url: Option<Arc<dyn Fn(&Record) -> Option<String> + Send + Sync>>,
+    previous_url: Option<RecordUrl>,
     affects: Vec<Affects<M>>,
     ignoring: Vec<String>,
     sets: Option<(String, SetValue<M>)>,

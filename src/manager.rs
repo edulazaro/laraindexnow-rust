@@ -140,7 +140,7 @@ impl IndexNow {
                 .any(|environment| environment == laravel::config().app.env.as_str())
     }
 
-    /// Whether [`without_submissions`](crate::without_submissions) is in effect.
+    /// Whether [`without_submissions`] is in effect.
     pub fn paused(&self) -> bool {
         PAUSED.try_with(|paused| *paused).unwrap_or(false)
     }
@@ -185,7 +185,7 @@ impl IndexNow {
     ///
     /// # Errors
     ///
-    /// Fails with a [`RetryableSubmission`] (reachable through `downcast_ref`) when the endpoint
+    /// Fails with a [`RetryableSubmission`](crate::RetryableSubmission) (reachable through `downcast_ref`) when the endpoint
     /// rate limits or errors, and with the cache's error when the cache fails.
     pub async fn submit_now(&self, urls: impl IntoUrls, force: bool) -> laravel::Result<Vec<SubmissionResult>> {
         let urls = self.prepare(urls.into_urls(), force).await?;
@@ -253,7 +253,7 @@ impl IndexNow {
     ///
     /// # Errors
     ///
-    /// Fails when the cache does, or with a [`RetryableSubmission`].
+    /// Fails when the cache does, or with a [`RetryableSubmission`](crate::RetryableSubmission).
     pub async fn flush_now(&self) -> laravel::Result<Vec<SubmissionResult>> {
         let config = config();
         let urls = Dedupe::from_config(&config)?
@@ -281,7 +281,7 @@ impl IndexNow {
     ///
     /// # Errors
     ///
-    /// Fails with a [`RetryableSubmission`] when retrying may help, after logging it and
+    /// Fails with a [`RetryableSubmission`](crate::RetryableSubmission) when retrying may help, after logging it and
     /// dispatching [`SubmissionFailed`].
     pub async fn send_batch(&self, host: &str, urls: &[String]) -> laravel::Result<SubmissionResult> {
         let config = config();

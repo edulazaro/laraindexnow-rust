@@ -669,3 +669,16 @@ async fn changes_at_without_publishes_at_stops_the_application_from_booting() {
 
     assert!(error.contains("needs publishes_at()"), "{error}");
 }
+
+#[laravel::test]
+async fn a_registration_without_a_url_stops_the_application_from_booting() {
+    let error =
+        common::configure(IndexNowServiceProvider::new().track(laraindexnow::track::<Post>().when("published")))
+            .create()
+            .boot()
+            .await
+            .expect_err("booting should fail")
+            .to_string();
+
+    assert!(error.contains("No IndexNow URL resolver defined for [Post]"), "{error}");
+}

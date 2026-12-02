@@ -29,6 +29,9 @@ pub trait Tracked: Send + Sync {
     /// The registration itself, to get its typed form back.
     fn as_any(&self) -> &dyn Any;
 
+    /// Whether the registration can resolve a URL: it has a resolver or a policy.
+    fn has_url(&self) -> bool;
+
     /// The column named by `publishes_at`.
     fn publish_column(&self) -> Option<String>;
 
@@ -145,9 +148,17 @@ impl Registry {
     ///
     /// # Errors
     ///
-    /// Fails when `changes_at` is used without `publishes_at`.
+    /// Fails when a registration has neither a URL resolver nor a policy, or when `changes_at` is
+    /// used without `publishes_at`.
     pub fn validate(&self) -> laravel::Result<()> {
         for tracked in &self.tracked {
+            if !tracked.has_url() {
+                return Err(laravel::Error::msg(format!(
+                    "No IndexNow URL resolver defined for [{}]. Call url() or url_template() on the registration, or give it a policy.",
+                    tracked.model_name()
+                )));
+            }
+
             if tracked.change_column().is_some() && tracked.publish_column().is_none() {
                 return Err(laravel::Error::msg(format!(
                     "changes_at() on [{}] needs publishes_at(): without it the registration is not a source.",
@@ -176,6 +187,10 @@ impl<M: Model> Tracked for Registration<M> {
 
     fn as_any(&self) -> &dyn Any {
         self
+    }
+
+    fn has_url(&self) -> bool {
+        Registration::has_url(self)
     }
 
     fn publish_column(&self) -> Option<String> {

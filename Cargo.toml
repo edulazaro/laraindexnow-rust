@@ -23,6 +23,15 @@ tokio = { version = "1", features = ["rt"] }
 tracing = "0.1"
 url = "2"
 
+[features]
+# Laravel Rust 0.1 does not compile its `database` feature without a database backend, and the
+# application picks the backend. This feature exists for building the crate on its own, such as on
+# docs.rs. An application never needs it.
+sqlite = ["laravel-rust/database-sqlite"]
+
+[package.metadata.docs.rs]
+features = ["sqlite"]
+
 [dev-dependencies]
 laravel-rust = { version = "0.1", default-features = false, features = ["database-sqlite"] }
 tokio = { version = "1", features = ["macros", "rt"] }

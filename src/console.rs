@@ -44,7 +44,7 @@ pub async fn key(
     /// Key length, between 8 and 128.
     #[arg(long, default_value_t = 32)]
     length: usize,
-    /// Also write public/<key>.txt, served without booting the framework.
+    /// Also write `public/<key>.txt`, served without booting the framework.
     #[arg(long)]
     file: bool,
     console: &mut Console,

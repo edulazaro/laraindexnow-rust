@@ -466,6 +466,11 @@ impl<M: Model> Registration<M> {
         self
     }
 
+    /// Whether the registration can resolve a URL: it has a resolver or a policy.
+    pub fn has_url(&self) -> bool {
+        self.url.is_some() || self.policy.is_some()
+    }
+
     /// The column named by `publishes_at`.
     pub fn publish_column(&self) -> Option<&str> {
         self.publishes_at.as_deref()
